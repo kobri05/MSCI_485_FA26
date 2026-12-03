@@ -62,6 +62,7 @@ fish_25 <- fish_25 %>% # Added to convert last years data to the same naming con
   mutate(species = gsub("Black_rockfish", "Black_Rockfish", species))%>%
   mutate(species = gsub("BLU_YOY", "Blue_Rockfish", species))%>%
   mutate(site_location = gsub("Mission_Pt", "La_Jolla", site_location))%>%
+  mutate(site_location = gsub("Leo_Carillo", "Leo_Carrillo", site_location))%>%
   filter(species != "UFO", species != "Rockfish", species != "KGB_YOY", species != "Unknown", species != "Perch")
 ```
 
@@ -72,8 +73,11 @@ inverts_25 <- inverts_25%>% # Added to convert last years data to the same namin
   mutate(species = gsub("Sheep/Masking_Crab", "Sheep_Masking_Crab", species))%>%
   mutate(species = gsub("Brown/Golden", "Brown_Golden_Gorgonian", species))%>%
   mutate(species = gsub("Black_Sea_Hare", "Black_CA_Sea_Hare", species))%>%
-  mutate(species = gsub("California_Sea_Hare", "Black_CA_Sea_Hare", species))%>%    mutate(location = gsub("Mission_Point", "La_Jolla", location))%>%
-  mutate(location = gsub("Canyon", "La_Jolla", location))
+  mutate(species = gsub("California_Sea_Hare", "Black_CA_Sea_Hare", species))%>%    
+  mutate(location = gsub("Mission_Point", "La_Jolla", location))%>%
+  mutate(location = gsub("Canyon", "La_Jolla", location)) %>%
+  mutate(location = gsub("Leo_Carillo", "Leo_Carrillo", location))%>%
+  filter(location != "McAbee_Beach_Monterey")
 ```
 
 ## Data Wrangling
@@ -230,6 +234,69 @@ tot_invert_jolla <- inverts_jolla |>
   select("species", "count") |>
   group_by(species) |>
   summarize(total_count = sum(count))
+
+
+
+# 2025
+
+# Monterey Bay
+
+# fish
+tot_fish_mcabee_25 <- fish_mcabee_25 |>
+  select("species", "count") |>
+  group_by(species) |>
+  summarize(total_count = sum(count))
+
+# invert
+tot_invert_mcabee_25 <- inverts_mcabee_25 |>
+  select("species", "total_count") |>
+  group_by(species) |>
+  summarize(total_count = sum(total_count))
+
+
+# Morro Bay
+
+# fish
+tot_fish_morro_25 <- fish_morro_25 |>
+  select("species", "count") |>
+  group_by(species) |>
+  summarize(total_count = sum(count))
+
+# invert
+tot_invert_morro_25 <- inverts_morro_25 |>
+  select("species", "total_count") |>
+  group_by(species) |>
+  summarize(total_count = sum(total_count))
+
+
+# Leo Carrillo
+
+# fish
+tot_fish_leo_25 <- fish_leo_25 |>
+  select("species", "count") |>
+  group_by(species) |>
+  summarize(total_count = sum(count))
+
+# invert
+tot_invert_leo_25 <- inverts_leo_25 |>
+  select("species", "total_count") |>
+  group_by(species) |>
+  summarize(total_count = sum(total_count))
+
+
+# La Jolla
+
+# fish
+tot_fish_jolla_25 <- fish_jolla_25 |>
+  select("species", "count") |>
+  group_by(species) |>
+  summarize(total_count = sum(count))
+
+# invert
+tot_invert_jolla_25 <- inverts_jolla_25 |>
+  select("species", "total_count") |>
+  group_by(species) |>
+  summarize(total_count = sum(total_count))
 
 # names have been preemptively entered into the data, so check for conflicting names if any errors occur
 ```
@@ -404,6 +471,34 @@ bartlett.test(h ~ site_location, data = h_fish)
 # invert
 bartlett.test(h ~ location, data = h_invert)
 
+
+# 2025
+
+# normality
+
+# fish
+h_fish_25 |> 
+  group_by(site_location) |>
+  do(broom::tidy(shapiro.test(.$h))) |>
+  ungroup() |>
+  select(site_location, W = statistic, "p-value" = p.value)
+
+# invert
+h_invert_25 |>
+  group_by(location) |>
+  do(broom::tidy(shapiro.test(.$h))) |>
+  ungroup() |>
+  select(location, W = statistic, "p-value" = p.value)
+
+
+# homogeneity of residuals
+
+# fish
+bartlett.test(h ~ site_location, data = h_fish_25)
+
+# invert
+bartlett.test(h ~ location, data = h_invert_25)
+
 ```
 
 ```{r diversity ANOVA}
@@ -442,8 +537,40 @@ dunnTest(h ~ location, data = h_invert, method = "bonferroni")
 
 ```
 
+### Inter-annual Comparison
+
+#### Combining data frames
+
+```{r combining data}
+# filtering df
+h_fish <- h_fish |>
+  mutate(year = 2026)
+
+h_fish_25 <- h_fish_25 |>
+  mutate(year = 2025)
+
+comb_h_fish <- bind_rows(h_fish, h_fish_25)
+
+```
+
+
+#### Analysis
+```{r comparing diversity against years}
+# fish
+anova_div_fih_yr <- aov(h ~ site_location, data = comb_h_fish)
+summary(anova_div_fih_yr)
+
+# so, only look at the p values comparing sites between years, 2025 is capitalized and 2026 is not
+# eg: McAbee-mcabee 
+TukeyHSD(anova_div_fih_yr)
+
+```
+
+
 
 ## Density Stuff
+
+### Site Comparisons
 
 ```{r density data wrangle}
 # calculating densities based off of number of 30m transects deployed
@@ -547,6 +674,88 @@ kruskal.test(density ~ site, data = binded_density_invert)
 dunnTest(density ~ site, data = binded_density_invert, method = "bonferroni")
 ```
 
+### Interannual Comparison
+
+```{r 2025 density data wrangle}
+# calculating densities based off of number of 30m transects deployed
+
+# fish transects will be linear density (1/m)
+
+# invert transects will be area density (1/m^2)
+
+# Monterey: 16 fish (30 x 16 = 480 m), 8 invert (30 x 2 x 8 = 480 m^2)
+
+den_mont_fish_25 <- tot_fish_mcabee_25 |>
+  mutate("density" = total_count/480) |>
+  mutate("site" = "Monterey Bay")
+
+den_mont_invert_25 <- tot_invert_mcabee_25 |>
+  mutate("density" = total_count/480) |>
+  mutate("site" = "Monterey Bay")
+
+
+# Morro Bay: 10 fish (30 x 10 = 300 m), 8 invert (30 x 2 x 8 = 480 m^2)
+
+den_morr_fish_25 <- tot_fish_morro_25 |>
+  mutate("density" = total_count/300) |>
+  mutate("site" = "Morro Bay")
+
+den_morr_invert_25 <- tot_invert_morro_25 |>
+  mutate("density" = total_count/480) |>
+  mutate("site" = "Morro Bay")
+
+# Leo Carrillo: 18 fish (30 x 18 = 540 m), 6 invert (30 x 2 x 6 = 360 m^2)
+
+den_leo_fish_25 <- tot_fish_leo_25 |>
+  mutate("density" = total_count/540) |> 
+  mutate("site" = "Leo Carrillo")
+
+den_leo_invert_25 <- tot_invert_leo_25 |>
+  mutate("density" = total_count/360) |> 
+  mutate("site" = "Leo Carrillo")
+
+# La Jolla: 18 fish (30 x 18 = 540 m), 8 invert (30 x 2 x 8 = 480 m^2)
+
+den_jolla_fish_25 <- tot_fish_jolla_25 |>
+  mutate("density" = total_count/540) |>  
+  mutate("site" = "La Jolla")
+
+den_jolla_invert_25 <- tot_invert_jolla_25 |>
+  mutate("density" = total_count/480) |> 
+  mutate("site" = "La Jolla")
+
+```
+
+```{r assumptions}
+# combining fish densities from all sites
+binded_density_fish_25 <- bind_rows(den_mont_fish_25, den_morr_fish_25, den_leo_fish_25, den_jolla_fish_25) 
+# need to add other densities to here for assumption tests
+
+# combining invert densities from all sites
+binded_density_invert_25 <- bind_rows(den_mont_invert_25, den_morr_invert_25, den_leo_invert_25, den_jolla_invert_25)
+# need to add other densities to here for assumption tests
+
+# adding years onto df
+binded_density_fish <- binded_density_fish |>
+  mutate(year = 2026)
+
+binded_density_invert <- binded_density_invert |>
+  mutate(year = 2026)
+
+binded_density_fish_25 <- binded_density_fish_25 |>
+  mutate(year = 2025)
+
+binded_density_invert_25 <- binded_density_invert_25 |>
+  mutate(year = 2025)
+  
+# ultimate binging
+bind_ult_fish<- bind_rows(binded_density_fish, binded_density_fish_25)
+
+bind_ult_invert<- bind_rows(binded_density_invert, binded_density_invert_25)
+
+
+```
+
 
 # Visuals
 
@@ -569,6 +778,8 @@ labs(title = "Density of McAbee Invertebrate Species 2026",
     legend.key.width = unit(0.35, "cm")
   ) +
   guides(fill = guide_legend(ncol = 2))
+
+ggsave("hi.jpeg")
 ```
 
 ```{r ocean's visual 2}
@@ -590,6 +801,8 @@ labs(title = "Density of Morro Bay Invertebrate Species 2026",
     legend.key.width = unit(0.35, "cm")
   ) +
   guides(fill = guide_legend(ncol = 2))
+
+ggsave("hello.jpeg")
 ```
 
 ```{r Mateos Visual 1}
