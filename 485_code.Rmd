@@ -135,7 +135,7 @@ inverts_leo_25 <- inverts_25 |>
   filter(location %in% c("Leo_Carillo", "Leo_Carrillo"))
 
 fish_leo_25 <- fish_25 |>
-  filter(site_location %in% c("Leo_Carillo", "Leo_Carrillo"))
+  filter(site_location == "Leo_Carrillo")
 
 ```
 
@@ -151,10 +151,10 @@ upc_jolla <- upc_master |>
   filter(location %in% c("la_jolla_cove", "mission_point", "la_jolla_canyon", "marine_room")) 
 
 inverts_jolla_25 <- inverts_25 |>
-  filter(location %in% c("Canyon", "Mission_Point")) 
+  filter(location == "La_Jolla") 
 
 fish_jolla_25 <- fish_25 |>
-  filter(site_location == "Mission_Pt") 
+  filter(site_location == "La_Jolla") 
 
 ```
 
@@ -543,6 +543,8 @@ dunnTest(h ~ location, data = h_invert, method = "bonferroni")
 
 ```{r combining data}
 # filtering df
+
+# fish
 h_fish <- h_fish |>
   mutate(year = 2026)
 
@@ -551,19 +553,25 @@ h_fish_25 <- h_fish_25 |>
 
 comb_h_fish <- bind_rows(h_fish, h_fish_25)
 
+# invert
+h_invert <- h_invert |>
+  mutate(year = 2026)
+
+h_invert_25 <- h_invert_25 |>
+  mutate(year = 2025)
+
+comb_h_invert <- bind_rows(h_invert, h_invert_25)
+
 ```
 
 
 #### Analysis
 ```{r comparing diversity against years}
 # fish
-anova_div_fih_yr <- aov(h ~ site_location, data = comb_h_fish)
-summary(anova_div_fih_yr)
+t.test(h ~ year, data = comb_h_fish)
 
-# so, only look at the p values comparing sites between years, 2025 is capitalized and 2026 is not
-# eg: McAbee-mcabee 
-TukeyHSD(anova_div_fih_yr)
-
+# invert
+t.test(h ~ year, data = comb_h_invert)
 ```
 
 
@@ -677,13 +685,7 @@ dunnTest(density ~ site, data = binded_density_invert, method = "bonferroni")
 ### Interannual Comparison
 
 ```{r 2025 density data wrangle}
-# calculating densities based off of number of 30m transects deployed
-
-# fish transects will be linear density (1/m)
-
-# invert transects will be area density (1/m^2)
-
-# Monterey: 16 fish (30 x 16 = 480 m), 8 invert (30 x 2 x 8 = 480 m^2)
+# Monterey: 17 fish (30 x 16 = 480 m), 15 invert (30 x 2 x 8 = 480 m^2)
 
 den_mont_fish_25 <- tot_fish_mcabee_25 |>
   mutate("density" = total_count/480) |>
@@ -694,7 +696,7 @@ den_mont_invert_25 <- tot_invert_mcabee_25 |>
   mutate("site" = "Monterey Bay")
 
 
-# Morro Bay: 10 fish (30 x 10 = 300 m), 8 invert (30 x 2 x 8 = 480 m^2)
+# Morro Bay: 14 fish (30 x 10 = 300 m), 12 invert (30 x 2 x 8 = 480 m^2)
 
 den_morr_fish_25 <- tot_fish_morro_25 |>
   mutate("density" = total_count/300) |>
@@ -704,7 +706,7 @@ den_morr_invert_25 <- tot_invert_morro_25 |>
   mutate("density" = total_count/480) |>
   mutate("site" = "Morro Bay")
 
-# Leo Carrillo: 18 fish (30 x 18 = 540 m), 6 invert (30 x 2 x 6 = 360 m^2)
+# Leo Carrillo: 24 fish (30 x 18 = 540 m), 20 invert (30 x 2 x 6 = 360 m^2)
 
 den_leo_fish_25 <- tot_fish_leo_25 |>
   mutate("density" = total_count/540) |> 
@@ -756,6 +758,39 @@ bind_ult_invert<- bind_rows(binded_density_invert, binded_density_invert_25)
 
 ```
 
+```{r assumptions}
+# fish
+bind_ult_fish|> 
+  group_by(site)|>
+  do(broom::tidy(shapiro.test(.$density))) |>
+  ungroup() |>
+  select(site, W = statistic, 'pvalue' = p.value)
+
+# invert
+bind_ult_invert|> 
+  group_by(site)|>
+  do(broom::tidy(shapiro.test(.$density))) |>
+  ungroup() |>
+  select(site, W = statistic, 'pvalue' = p.value)
+
+
+# homogeneity of variances (p < 0.05 means that we fail assumption)
+
+# fish
+bartlett.test(density ~ site, data = bind_ult_fish)
+
+
+# invert
+bartlett.test(density ~ site, data = bind_ult_invert)
+```
+
+```{r analysis}
+# fish
+t.test(density ~ year, data = bind_ult_fish)
+
+# invert
+t.test(density ~ year, data = bind_ult_invert)
+```
 
 # Visuals
 
