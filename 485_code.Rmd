@@ -564,6 +564,34 @@ comb_h_invert <- bind_rows(h_invert, h_invert_25)
 
 ```
 
+#### Conditions
+```{r diversity conditions}
+# normality
+
+# fish
+comb_h_fish |> 
+  group_by(site_location) |>
+  do(broom::tidy(shapiro.test(.$h))) |>
+  ungroup() |>
+  select(site_location, W = statistic, "p-value" = p.value)
+
+# invert
+comb_h_invert |>
+  group_by(location) |>
+  do(broom::tidy(shapiro.test(.$h))) |>
+  ungroup() |>
+  select(location, W = statistic, "p-value" = p.value)
+
+
+# homogeneity of residuals
+
+# fish
+bartlett.test(h ~ site_location, data = comb_h_fish)
+
+# invert
+bartlett.test(h ~ location, data = comb_h_invert)
+
+```
 
 #### Analysis
 ```{r comparing diversity against years}
@@ -608,24 +636,24 @@ den_morr_invert <- tot_invert_morro |>
   mutate("density" = total_count/480) |>
   mutate("site" = "Morro Bay")
 
-# Leo Carrillo:
+# Leo Carrillo: 18 fish (30 x 18 = 540 m), 11 invert (30 x 2 x 11 = 660 m^2)
 
 den_leo_fish <- tot_fish_leo |>
-  mutate("density" = total_count/1) |> # add density here
+  mutate("density" = total_count/540) |>
   mutate("site" = "Leo Carrillo")
 
 den_leo_invert <- tot_invert_leo |>
-  mutate("density" = total_count/1) |> # add density here
+  mutate("density" = total_count/660) |>
   mutate("site" = "Leo Carrillo")
 
-# La Jolla:
+# La Jolla: 12 fish (30 x 12 = 360 m), 4 invert (30 x 2 x 4 = 240 m^2)
 
 den_jolla_fish <- tot_fish_jolla |>
-  mutate("density" = total_count/1) |> # add density here
+  mutate("density" = total_count/360) |> 
   mutate("site" = "La Jolla")
 
 den_jolla_invert <- tot_invert_jolla |>
-  mutate("density" = total_count/1) |> # add density here
+  mutate("density" = total_count/240) |> 
   mutate("site" = "La Jolla")
 
 ```
