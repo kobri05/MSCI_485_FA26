@@ -595,11 +595,48 @@ bartlett.test(h ~ location, data = comb_h_invert)
 
 #### Analysis
 ```{r comparing diversity against years}
-# fish
-t.test(h ~ year, data = comb_h_fish)
+# Monterey Bay
+comb_h_fish |>
+  filter(site_location %in% c("mcabee", "McAbee"))|>
+  (\(d) t.test(h ~ year, data = d))()
 
-# invert
-t.test(h ~ year, data = comb_h_invert)
+# Morro Bay
+comb_h_fish |>
+  filter(site_location %in% c("target_rock", "Morro_Bay"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+# Leo Carrillo
+comb_h_fish |>
+  filter(site_location %in% c("Leo_Carrillo", "leo_carrillo"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+# La Jolla
+comb_h_fish |>
+  filter(site_location %in% c("La_Jolla", "la_jolla_canyon"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+```
+
+```{r years invert}
+# Monterey Bay
+comb_h_invert |>
+  filter(location %in% c("mcabee", "McAbee"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+# Morro Bay
+comb_h_invert |>
+  filter(location %in% c("target_rock", "Morro_Bay"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+# Leo Carrillo
+comb_h_invert |>
+  filter(location %in% c("Leo_Carrillo", "leo_carrillo"))|>
+  (\(d) t.test(h ~ year, data = d))()
+
+# La Jolla
+comb_h_invert |>
+  filter(location %in% c("La_Jolla", "mission_point"))|>
+  (\(d) t.test(h ~ year, data = d))()
 ```
 
 
@@ -756,7 +793,7 @@ den_jolla_invert_25 <- tot_invert_jolla_25 |>
 
 ```
 
-```{r assumptions}
+```{r creating combined df}
 # combining fish densities from all sites
 binded_density_fish_25 <- bind_rows(den_mont_fish_25, den_morr_fish_25, den_leo_fish_25, den_jolla_fish_25) 
 # need to add other densities to here for assumption tests
@@ -813,11 +850,47 @@ bartlett.test(density ~ site, data = bind_ult_invert)
 ```
 
 ```{r analysis}
-# fish
-t.test(density ~ year, data = bind_ult_fish)
+# Monterey Bay
+bind_ult_fish |>
+  filter(site %in% c("Monterey Bay"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
 
-# invert
-t.test(density ~ year, data = bind_ult_invert)
+# Morro Bay
+bind_ult_fish |>
+  filter(site %in% c("Morro Bay"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+
+# Leo Carrillo
+bind_ult_fish |>
+  filter(site %in% c("Leo Carrillo"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+
+# La Jolla
+bind_ult_fish |>
+  filter(site %in% c("La Jolla"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+```
+
+```{r analysis but invert}
+# Monterey Bay
+bind_ult_fish |>
+  filter(site == "Monterey Bay")|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+
+# Morro Bay
+bind_ult_fish |>
+  filter(site %in% c("Morro Bay"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+
+# Leo Carrillo
+bind_ult_fish |>
+  filter(site %in% c("Leo Carrillo"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
+
+# La Jolla
+bind_ult_fish |>
+  filter(site %in% c("La Jolla"))|>
+  (\(d) wilcox.test(density ~ year, data = d))()
 ```
 
 # Visuals
@@ -842,7 +915,6 @@ labs(title = "Density of McAbee Invertebrate Species 2026",
   ) +
   guides(fill = guide_legend(ncol = 2))
 
-ggsave("hi.jpeg")
 ```
 
 ```{r ocean's visual 2}
@@ -864,8 +936,6 @@ labs(title = "Density of Morro Bay Invertebrate Species 2026",
     legend.key.width = unit(0.35, "cm")
   ) +
   guides(fill = guide_legend(ncol = 2))
-
-ggsave("hello.jpeg")
 ```
 
 ```{r Mateos Visual 1}
