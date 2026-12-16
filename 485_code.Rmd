@@ -519,21 +519,13 @@ bartlett.test(h ~ location, data = h_invert_25)
 h_fih_aov <- lm(h ~ site_location, data = h_fish)
 anova(h_fih_aov)
 
-kruskal.test(h ~ site_location, data = h_fish)
-
 TukeyHSD(aov(h_fih_aov))
-
-dunnTest(h ~ site_location, data = h_fish, method = "bonferroni")
 
 # invert
 h_inv_aov <- lm(h ~ location, data = h_invert)
 anova(h_inv_aov)
 
-kruskal.test(h ~ location, data = h_invert)
-
 TukeyHSD(aov(h_inv_aov))
-
-dunnTest(h ~ location, data = h_invert, method = "bonferroni")
 
 ```
 
@@ -873,22 +865,22 @@ bind_ult_fish |>
 
 ```{r analysis but invert}
 # Monterey Bay
-bind_ult_fish |>
+bind_ult_invert |>
   filter(site == "Monterey Bay")|>
   (\(d) wilcox.test(density ~ year, data = d))()
 
 # Morro Bay
-bind_ult_fish |>
+bind_ult_invert |>
   filter(site %in% c("Morro Bay"))|>
   (\(d) wilcox.test(density ~ year, data = d))()
 
 # Leo Carrillo
-bind_ult_fish |>
+bind_ult_invert |>
   filter(site %in% c("Leo Carrillo"))|>
   (\(d) wilcox.test(density ~ year, data = d))()
 
 # La Jolla
-bind_ult_fish |>
+bind_ult_invert |>
   filter(site %in% c("La Jolla"))|>
   (\(d) wilcox.test(density ~ year, data = d))()
 ```
