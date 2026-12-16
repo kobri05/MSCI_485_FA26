@@ -1025,3 +1025,27 @@ ggplot(
   ) +
   theme_minimal()
 ```
+
+
+
+# Fish density per transect — this year's data only
+fish_density_transect <- fish_master |>
+  group_by(site_location, transect) |>
+  summarise(
+    total_fish = sum(count, na.rm = TRUE),
+    fish_density = total_fish / 30,  # 30 m transect
+    .groups = "drop"
+  )
+
+fish_density_transect
+
+# Invertebrate density per transect — this year's data only
+invert_density_transect <- inverts_master |>
+  group_by(location, transect) |>
+  summarise(
+    total_inverts = sum(count, na.rm = TRUE),
+    invert_density = total_inverts / 60,  # 30 m × 2 m = 60 m²
+    .groups = "drop"
+  )
+
+invert_density_transect
