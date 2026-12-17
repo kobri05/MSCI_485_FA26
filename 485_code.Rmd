@@ -9,6 +9,7 @@ output: html_document
 ## Setup
 
 ```{r setup, include=FALSE}
+# may need to download packages before starting
 knitr::opts_chunk$set(echo = TRUE)
 library(ggplot2)
 library(tidyverse)
@@ -16,6 +17,8 @@ library(dplyr)
 library(janitor)
 library(vegan)
 library(FSA)
+library(fishualize)
+library(ggtext)
 ```
 
 ## Loading Data
@@ -1025,27 +1028,125 @@ ggplot(
   ) +
   theme_minimal()
 ```
+# checkpoint
+```{r alex prezi visuals spatial}
 
+# fish densities
+ggplot(binded_density_fish, aes(x = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"), y = density, fill = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  labs(x = "Site", y = "Density per meter") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90"))
+ggsave("fish_den.jpeg")
 
+# fish diversity
+ggplot(h_fish, aes(x = fct_relevel(site_location, "la_jolla_canyon", "leo_carrillo", "target_rock", "mcabee"), y = h, fill = fct_relevel(site_location, "la_jolla_canyon", "leo_carrillo", "target_rock", "mcabee"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  labs(x = "Site", y = "Shannon-Wiener Diversity Index (H')") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  scale_x_discrete(labels = c("mcabee" = "Monterey Bay", "target_rock" = "Morro Bay", "leo_carrillo" = "Leo Carrillo", "la_jolla_canyon" = "La Jolla")) +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90"))
+ggsave("fish_div.jpeg")
 
-# Fish density per transect — this year's data only
-fish_density_transect <- fish_master |>
-  group_by(site_location, transect) |>
-  summarise(
-    total_fish = sum(count, na.rm = TRUE),
-    fish_density = total_fish / 30,  # 30 m transect
-    .groups = "drop"
-  )
+# invert density
+ggplot(binded_density_invert, aes(x = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"), y = density, fill = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  labs(x = "Site", y = "Density per m^2") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90"))
+ggsave("invert_den.jpeg")
 
-fish_density_transect
+# invert diversity
+ggplot(h_invert, aes(x = fct_relevel(location, "mission_point", "leo_carrillo", "target_rock", "mcabee"), y = h, fill = fct_relevel(location, "mission_point", "leo_carrillo", "target_rock", "mcabee"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  labs(x = "Site", y = "Shannon-Wiener Diversity Index (H')") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  scale_x_discrete(labels = c("mcabee" = "Monterey Bay", "target_rock" = "Morro Bay", "leo_carrillo" = "Leo Carrillo", "mission_point" = "La Jolla")) +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90"))
+ggsave("invert_div.jpeg")
 
-# Invertebrate density per transect — this year's data only
-invert_density_transect <- inverts_master |>
-  group_by(location, transect) |>
-  summarise(
-    total_inverts = sum(count, na.rm = TRUE),
-    invert_density = total_inverts / 60,  # 30 m × 2 m = 60 m²
-    .groups = "drop"
-  )
+```
 
-invert_density_transect
+```{r alex prezi visuals temporal}
+
+# fish across years
+ggplot(bind_ult_fish, aes(x = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"), y = density, fill = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  facet_wrap(~ year) +
+  labs(x = "Site", y = "Density per meter", caption = "3 outlying densities < 0.75m from 2025") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    strip.text = element_text(face = "bold", color = "white"),
+    strip.background = element_rect(fill = "grey40"),
+    plot.caption = element_text(size = 7),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90")) +
+  lims(y = c(0, 0.75))
+ggsave("fish_yr.jpeg")
+
+# invert across years
+ggplot(bind_ult_invert, aes(x = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"), y = density, fill = fct_relevel(site, "La Jolla", "Leo Carrillo", "Morro Bay", "Monterey Bay"))) +
+  geom_boxplot(show.legend = FALSE) +
+  coord_flip() +
+  facet_wrap(~ year) +
+  labs(x = "Site", y = "Density per m^2", caption = "9 outlying densities < 0.2m^2 (7 from 2025, 2 from 2026)") +
+  scale_fill_fish_d(option = "Scarus_zelindae") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold", color = "grey20"),
+    strip.text = element_text(face = "bold", color = "white"),
+    strip.background = element_rect(fill = "grey40"),
+    plot.caption = element_text(size = 7),
+    legend.position = "none",
+    panel.border = element_rect(color = "grey40"),
+    panel.background = element_rect(fill = "white"),
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_line(color = "grey90")) +
+  lims(y = c(0, 0.2))
+ggsave("invert_yr.jpeg")
+
+```
